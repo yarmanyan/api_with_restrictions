@@ -17,18 +17,21 @@ class AdvertisementViewSet(viewsets.ModelViewSet):
     # Настройка фильтрации
     filter_backends = [DjangoFilterBackend, OrderingFilter]
     filterset_class = AdvertisementFilter
-    ordering_fields = ['created_at']  # сортировка по дате
-    ordering = ['-created_at']  # по умолчанию — сначала новые
-
-    # Настройка прав доступа
-    permission_classes = [IsAuthorOrReadOnly]
+    ordering_fields = ['created_at']
+    ordering = ['-created_at']
 
     def get_permissions(self):
         """
-        Получение прав для действий.
-        - Создание (create) — только авторизованные пользователи.
-        - Обновление/удаление — только автор.
+        Права доступа для разных действий.
+        - create: только авторизованные
+        - update/delete: только автор
+        - остальные: доступны всем
         """
-        if self.action in ["create"]:
+        if self.action == 'create':
             return [permissions.IsAuthenticated()]
-        return super().get_permissions()
+
+        if self.action in ['update', 'partial_update', 'destroy']:
+            return [permissions.IsAuthenticated(), IsAuthorOrReadOnly()]
+
+        return []
+

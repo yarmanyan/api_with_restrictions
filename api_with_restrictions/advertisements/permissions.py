@@ -13,3 +13,4 @@ class IsAuthorOrReadOnly(permissions.BasePermission):
 
         # Изменение и удаление — только автору
         return obj.creator == request.user
+
